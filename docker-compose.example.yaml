@@ -1,0 +1,52 @@
+version: '3.5'
+services:
+  mesh-packet-capture:
+    build: .
+    restart: unless-stopped
+    volumes:
+    - ./main.py:/app/main.py
+    - ./logs:/app/logs
+    # For Potato Mesh:
+    # (assumes potato-mesh repo is cloned into the parent directory)
+    - ../potato-mesh:/potato-mesh:ro
+    # If you use serial connection:
+    # - /dev/ttyUSB0:/dev/ttyUSB0
+    # Note: When Windows is used as Docker host, accessing Serial COM Port is more complicated...
+    #       https://stackoverflow.com/questions/69467148/acces-windows-com-port-from-dockerlinux-container
+    environment:
+      PYTHONUNBUFFERED: "1"
+    env_file:
+      - ./docker.env
+    command:
+    - main.py
+    # TCP:
+    # - --hostname
+    # - 192.168.123.45
+    # Serial:
+    # - --serial
+    # - /dev/ttyUSB0
+
+
+# ## Optional: Neo4j Graph Database
+# ## If not used, comment out everything below
+    depends_on:
+      neo4j:
+        condition: service_healthy
+        # restart: true
+  neo4j:
+    image: neo4j:latest
+    volumes:
+      - ./.neo4j_data/logs:/logs
+      - ./.neo4j_data/config:/config
+      - ./.neo4j_data/data:/data
+      - ./.neo4j_data/plugins:/plugins
+    environment:
+      - NEO4J_ACCEPT_LICENSE_AGREEMENT=yes
+    env_file:
+     - ./docker.env
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider localhost:7474 || exit 1"]
+    ports:
+      - "7474:7474" # Web UI
+      - "7687:7687" # Database Port
+    restart: unless-stopped

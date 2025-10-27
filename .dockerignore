@@ -1,0 +1,14 @@
+.git
+.gitignore
+.dockerignore
+.docker-compose*.yaml
+.venv/
+*.pcy
+__pycache__/
+*capture.json*
+LOGS/
+.neo4j_data/
+.git_/
+/main.py
+.env
+.neo4j_data/
