@@ -133,7 +133,7 @@ class TraceRouteNeo4JProcessor(AbstractPacketProcessor):
                     MERGE (b:Node {nodeId: $b_nodeId, nodeNum: $b_nodeNum})
                     ON CREATE SET   b.callsign = $b_nodeCallsign,
                                     b.name = $b_nodeName,
-                                    b.lastSeen = datetime({epochmillis: $timestamp_ms })
+                                    b.lastSeen = datetime({epochmillis: $timestamp_ms }),
                                     b.counter = 1
                     ON MATCH SET  b.callsign = $b_nodeCallsign,
                                     b.name = $b_nodeName,
