@@ -19,6 +19,7 @@ class BotPacketProcessor(AbstractPacketProcessor):
             "/INFO": ("INFO_REQUEST", "Infos zu Funktionen", self.__handle_info_request),
             "/PING": ("PING_REQUEST", "Sende PONG zurück (Echo)", self.__handle_ping_request),
             }
+        self.my_node_info = self.interface.getMyNodeInfo()
         self.DEBUG = debug
 
 
@@ -34,6 +35,11 @@ class BotPacketProcessor(AbstractPacketProcessor):
         receivedMsg = meshPacket.decoded.payload.decode("utf-8")
         requestType = None
         if receivedMsg not in self.supported_message_types:
+            # Reply to Messages via Private Chat, that are not known commands...
+            if packet['toId'] == self.my_node_info['user']['id']:
+                iAmBotMsg = "Hallo, ich bin ein Bot! 🤖\nSende mir /INFO für mehr Informationen!\n---\n"
+                iAmBotMsg += "Hello, I am a bot! 🤖\nSend /INFO for more information!"
+                self.__send_reply_text(packet, iAmBotMsg, self.interface)
             return False
 
         requestType, requestTypeInfo, requestHandlerFunc = self.supported_message_types.get(receivedMsg)
@@ -71,7 +77,7 @@ class BotPacketProcessor(AbstractPacketProcessor):
             **xtra_attr
             )
         return sentPacket.id
-    
+
     def __handle_info_request(self, _: dict) -> str:
         responseMsgText = "🤖 Bot Funktionen 🤖"
         for reqTypeKey, reqTypeVal in self.supported_message_types.items():
@@ -124,7 +130,6 @@ class BotPacketProcessor(AbstractPacketProcessor):
         pongId = meshPacket.decoded.request_id
         if pongId is None or pongId not in self.RESPONSE_TO_REQUEST_MSG_ID_MAP:
             return
-
 
         routingPacket: mesh_pb2.Routing = mesh_pb2.Routing.FromString(meshPacket.decoded.payload)
         if routingPacket.error_reason == mesh_pb2.Routing.Error.NONE:

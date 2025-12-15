@@ -46,6 +46,9 @@ def get_iso_date_string(datetime_obj = None):
     dto = datetime_obj if datetime_obj is not None else datetime.datetime.now()
     return dto.replace(microsecond=0).isoformat()+"Z"
 
+def get_iso_date_string_from_timestamp(timestamp = None):
+    return get_iso_date_string(datetime.datetime.fromtimestamp(timestamp))
+
 def recursive_msg_to_json(obj, path=""):
     if any([isinstance(obj, typ) for typ in [int, str, float, bool, ]]):
         return obj
@@ -68,6 +71,18 @@ def recursive_msg_to_json(obj, path=""):
         return obj
     raise TypeError(f"Unknown Object {path} of type {type(obj)}")
 
+from collections import OrderedDict
+class SizeLimitedDict(OrderedDict):
+    def __init__(self, maxsize, *args, **kwargs):
+        self.maxsize = maxsize
+        super().__init__(*args, **kwargs)
+
+    def __setitem__(self, key, value):
+        if key in self:
+            del self[key]
+        elif len(self) >= self.maxsize:
+            self.popitem(last=False)   # remove oldest
+        super().__setitem__(key, value)
 
 # assert node_num_to_id(0xabf89f8c) == "!abf89f8c"
 # assert 0xabf89f8c == node_id_to_num("!abf89f8c")

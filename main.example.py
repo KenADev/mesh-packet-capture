@@ -8,7 +8,8 @@ from packet_processors.traceroute_initiator import TraceRouteInitiator
 from packet_processors.traceroute_console_processor import TraceRouteConsolePacketProcessor
 from packet_processors.traceroute_neo4j_processor import TraceRouteNeo4JProcessor
 from packet_processors.potatomesh_ingestor import PotatoMeshIngestor
-
+from packet_processors.node_alive_monitor_processor import NodeAliveMonitor
+from packet_processors.telegram_bot_processor import TelegramBot
 
 parser = argparse.ArgumentParser(description='Meshtastic Network Analyzer / Packet Tracer')
 parser.add_argument('--hostname', help='IP address of meshtastic node')
@@ -92,6 +93,37 @@ try:
         neo4j_url=os.getenv("MY_NEO4J_URL", "neo4j://localhost:7687"),
         neo4j_auth=os.getenv("NEO4J_AUTH", "neo4j/testtest"),
         neo4j_database=os.getenv("MY_NEO4J_DATABASE", "neo4j")))
+
+    # Telegram Bot Processor ##
+    # Sends Telegram messages on specific events (e.g. new text message received)
+    # and responds to user commands.
+    telegram_bot_token = os.getenv("TELEGRAM_BOT_TOKEN", None)
+    if telegram_bot_token is None:
+        raise ValueError("TELEGRAM_BOT_TOKEN environment variable not set! Contact @Bothfather on Telegram to create a bot and get a token.")
+    telegram_bot_allowed_user_ids = os.getenv("TELEGRAM_ALLOWED_USER_IDS", None)
+    if telegram_bot_allowed_user_ids is None:
+        raise ValueError("TELEGRAM_ALLOWED_USER_IDS environment variable not set! Provide a comma-separated list of allowed Telegram user IDs (no spaces). Send any message to your bot to get your user ID (it is not the @username!).")
+    telegram_bot = TelegramBot(interface,
+                                telegram_bot_token,
+                                allowed_users_list=set([int(x) for x in telegram_bot_allowed_user_ids.split(",")]),
+                               )
+    cap.attach_capture_backend(telegram_bot)
+
+
+    # Node Alive Monitor Processor ##
+    #  Monitors a remote node for last seen time and battery level.
+    #  Calls a user provided callback function when an alert condition is met.
+    def telegram_node_alert_callback(alert_msg):
+        telegram_bot.broadcast_telegram_message(text=alert_msg)
+
+    cap.attach_capture_backend(NodeAliveMonitor(
+        interface,
+        node_id="!abcd12",
+        last_seen_threshold_seconds= 60*60,
+        battery_threshold_percentage=65,
+        callback_on_alert=telegram_node_alert_callback,
+        DEBUG=True,
+    ))
 
 
     # Start Packet Capture

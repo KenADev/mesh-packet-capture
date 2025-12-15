@@ -73,6 +73,8 @@ class MeshPacketCapture:
 
     def __on_connection_lost(self, interface: meshtastic.mesh_interface.MeshInterface, topic=pub.AUTO_TOPIC):
         print("WARNING: DISCONNECTED!", file=sys.stderr)
+        print("EXITING... FOR RETRY...")
+        exit(77)
 
     @classmethod
     def create_interface(cls, hostname=None, serial_device=None) -> meshtastic.mesh_interface.MeshInterface:
