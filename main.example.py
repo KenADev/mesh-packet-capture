@@ -65,7 +65,7 @@ try:
     #    ingestor_module_path: Path to PotatoMesh reposiotory 'data/' folder
     #                          You need to clone the PotatoMesh repository for this to work!
     ##  Required environment variables:
-    #     POTATOMESH_URL: "http://potatomesh.local:8080"
+    #     INSTANCE_DOMAIN: "http://potatomesh.local:8080"
     #     API_TOKEN: Your PotatoMesh API Token
     #     DEBUG: "1" to enable debug output
     #   If no env vars provided, the potato-mesh ingestor will run in offline mode!

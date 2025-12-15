@@ -4,10 +4,10 @@ certifi==2025.10.5
 charset-normalizer==3.4.3
 dbus-fast==2.44.5
 idna==3.10
-meshtastic==2.7.3
+meshtastic==2.7.5
 neo4j==6.0.2
 packaging==24.2
-protobuf==6.32.1
+protobuf==6.33.2
 Pypubsub==4.0.3
 pyserial==3.5
 pytz==2025.2
